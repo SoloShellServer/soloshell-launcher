@@ -1,0 +1,5 @@
+// Two projects: the main process and the window. `tsc -b` builds both; plain `tsc` here checks nothing.
+{
+	"files": [],
+	"references": [{ "path": "./tsconfig.node.json" }, { "path": "./tsconfig.web.json" }]
+}

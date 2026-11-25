@@ -1,0 +1,828 @@
+/* The launcher in the website's look (website/src/styles): warm night colours, lamplight gold.
+   Type as on the site - Bricolage Grotesque for display, Figtree for text, IBM Plex Mono for
+   labels - bundled, so the launcher works offline. @import must come first: placed after other
+   rules, the production build drops it. */
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource/figtree/400.css';
+@import '@fontsource/figtree/500.css';
+@import '@fontsource/figtree/600.css';
+@import '@fontsource/figtree/700.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------- page */
+
+@layer base {
+	/* the window itself never scrolls: only the open tab's section does (Launcher.tsx) */
+	html,
+	body {
+		height: 100vh;
+		overflow: hidden;
+		margin: 0;
+		color-scheme: dark;
+		background: theme('colors.bg');
+		-webkit-font-smoothing: antialiased;
+	}
+
+	#launcher {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		height: 100vh;
+	}
+
+	/* keyboard focus only (useKeyboardScope keeps the mouse from leaving rings behind) */
+	:focus {
+		outline: none;
+	}
+	:focus-visible {
+		outline: 2px solid theme('colors.accent');
+		outline-offset: 3px;
+		border-radius: 6px;
+	}
+
+	::selection {
+		background: theme('colors.accentSoft');
+		color: theme('colors.ink');
+	}
+
+	/* number fields without the little arrows; the sliders beside them do that job */
+	input[type='number'] {
+		appearance: textfield;
+	}
+	input[type='number']::-webkit-inner-spin-button,
+	input[type='number']::-webkit-outer-spin-button {
+		appearance: none;
+		margin: 0;
+	}
+
+	/* thin scroll bars that show while the pointer is over the list */
+	::-webkit-scrollbar {
+		width: 8px;
+		height: 8px;
+	}
+	::-webkit-scrollbar-track,
+	::-webkit-scrollbar-corner {
+		background: transparent;
+	}
+	::-webkit-scrollbar-thumb {
+		border-radius: 999px;
+		background: transparent;
+	}
+	:hover::-webkit-scrollbar-thumb {
+		background: theme('colors.lineStrong');
+	}
+	::-webkit-scrollbar-thumb:hover {
+		background: theme('colors.faint');
+	}
+}
+
+/* ---------------------------------------------------------- typography */
+
+@layer components {
+	/* Every element (not the inside of icons) starts from the body text and the arrow cursor;
+	   the classes below and the utilities set what differs. */
+	:not(svg, svg *) {
+		color: theme('colors.ink');
+		font-family: theme('fontFamily.body');
+		font-weight: 400;
+		font-size: 16px;
+		line-height: 26px;
+		cursor: default;
+	}
+
+	/* dialog titles */
+	h3,
+	.h3 {
+		font-family: theme('fontFamily.display');
+		font-weight: 800;
+		font-size: 24px;
+		line-height: 30px;
+		letter-spacing: -0.01em;
+	}
+
+	/* section labels, the website's eyebrow */
+	h4,
+	.h4 {
+		color: theme('colors.accent');
+		font-family: theme('fontFamily.mono');
+		font-weight: 500;
+		font-size: 12px;
+		line-height: 20px;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.s1 {
+		font-size: 14px;
+		line-height: 20px;
+	}
+
+	/* ------------------------------------------------------- frames */
+
+	.ss-surface {
+		position: relative;
+		padding: 32px;
+		border: 1px solid theme('colors.line');
+		border-radius: 14px;
+		background: theme('colors.surface / 90%');
+		box-shadow:
+			0 1px 2px rgb(0 0 0 / 35%),
+			0 12px 32px -16px rgb(0 0 0 / 70%);
+	}
+
+	.ss-dialog {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		width: 60%;
+		padding: 16px;
+		border: 1px solid theme('colors.lineStrong');
+		border-radius: 14px;
+		background: theme('colors.raised');
+		box-shadow:
+			0 1px 2px rgb(0 0 0 / 35%),
+			0 24px 48px -16px rgb(0 0 0 / 80%);
+	}
+
+	/* the frameless window's handle: dragging the top strip moves it; its buttons stay buttons */
+	.ss-titlebar {
+		-webkit-app-region: drag;
+	}
+	.ss-titlebar button {
+		-webkit-app-region: no-drag;
+	}
+
+	/* the header's tabs, the website's nav: the open one underlined in gold */
+	.ss-nav-link {
+		padding: 10px 12px;
+		border-radius: 999px;
+		color: theme('colors.muted');
+		font-weight: 600;
+		font-size: 17px;
+		line-height: 20px;
+		cursor: pointer;
+		transition: color 150ms;
+	}
+	.ss-nav-link:hover,
+	.ss-nav-link[aria-current='page'] {
+		color: theme('colors.ink');
+	}
+	.ss-nav-link[aria-current='page'] {
+		text-decoration: underline 2px theme('colors.accent');
+		text-underline-offset: 10px;
+		text-decoration-skip-ink: none;
+	}
+
+	/* ------------------------------------------------------- buttons */
+
+	/* the call to action under the panel, the website's primary button one size up */
+	.ss-action {
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-width: 168px;
+		min-height: 52px;
+		padding: 0 32px;
+		border-radius: 999px;
+		background: theme('colors.accent');
+		color: theme('colors.accentInk');
+		cursor: pointer;
+		transition: background-color 150ms;
+	}
+	.ss-action:hover,
+	.ss-action:focus-visible {
+		background: theme('colors.accentHover');
+	}
+	.ss-action > span {
+		color: inherit;
+		font-family: theme('fontFamily.display');
+		font-weight: 800;
+		font-size: 20px;
+		line-height: 1;
+		letter-spacing: -0.01em;
+		cursor: inherit;
+	}
+	.ss-action:disabled {
+		cursor: default;
+	}
+	.ss-action:disabled:not([aria-busy]) {
+		opacity: 0.55;
+	}
+
+	/* small buttons for rows, toolbars and dialogs */
+	.ss-btn {
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		height: 30px;
+		padding: 0 14px;
+		border-radius: 999px;
+		white-space: nowrap;
+		font-weight: 600;
+		font-size: 13.5px;
+		line-height: 20px;
+		cursor: pointer;
+		transition:
+			background-color 150ms,
+			border-color 150ms,
+			color 150ms;
+	}
+	.ss-btn * {
+		color: inherit;
+		font-size: inherit;
+		line-height: inherit;
+		cursor: inherit;
+	}
+	.ss-btn:disabled {
+		opacity: 0.45;
+		pointer-events: none;
+	}
+	.ss-btn-primary {
+		background: theme('colors.accent');
+		color: theme('colors.accentInk');
+	}
+	.ss-btn-primary:is(:hover, :focus-visible) {
+		background: theme('colors.accentHover');
+	}
+	.ss-btn-ghost {
+		border: 1px solid theme('colors.line');
+	}
+	.ss-btn-ghost:is(:hover, :focus-visible) {
+		border-color: theme('colors.lineStrong');
+		background: theme('colors.raised');
+	}
+	.ss-btn-quiet {
+		padding: 0 10px;
+		color: theme('colors.muted');
+	}
+	.ss-btn-quiet:is(:hover, :focus-visible) {
+		background: theme('colors.raised');
+		color: theme('colors.ink');
+	}
+	.ss-btn-danger {
+		border: 1px solid theme('colors.line');
+		color: theme('colors.rage');
+	}
+	.ss-btn-danger:is(:hover, :focus-visible) {
+		border-color: theme('colors.rage / 60%');
+		background: theme('colors.progressSoft');
+	}
+	.ss-btn-danger-solid {
+		background: theme('colors.rage');
+	}
+	.ss-btn-danger-solid:is(:hover, :focus-visible) {
+		background: theme('colors.rage / 90%');
+	}
+
+	/* a summary line that opens what follows it (the update's files); the chevron turns over */
+	.ss-disclosure {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: theme('colors.muted');
+		font-size: 14px;
+		line-height: 20px;
+		text-align: left;
+		cursor: pointer;
+		transition: color 150ms;
+	}
+	.ss-disclosure:hover {
+		color: theme('colors.ink');
+	}
+	.ss-disclosure * {
+		color: inherit;
+		font-size: inherit;
+		line-height: inherit;
+		cursor: inherit;
+	}
+	.ss-disclosure svg {
+		flex: none;
+		transition: transform 150ms ease;
+	}
+	.ss-disclosure[aria-expanded='true'] svg {
+		transform: rotate(180deg);
+	}
+
+	/* ------------------------------------------------------- progress */
+
+	/* a hairline track; the fill is gold, and while the amount is not known a gold run sweeps
+	   across */
+	.ss-progress {
+		position: relative;
+		width: 100%;
+		height: 4px;
+		overflow: hidden;
+		border-radius: 999px;
+		background: theme('colors.line');
+	}
+	.ss-progress-fill {
+		height: 100%;
+		border-radius: inherit;
+		background: linear-gradient(90deg, theme('colors.accent'), theme('colors.accentHover'));
+		transition: width 300ms ease-out;
+	}
+	.ss-progress[data-unknown]::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		width: 35%;
+		border-radius: inherit;
+		background: linear-gradient(90deg, transparent, theme('colors.accent'), transparent);
+		animation: ss-sweep 1.4s ease-in-out infinite;
+	}
+	@keyframes ss-sweep {
+		from {
+			transform: translateX(-100%);
+		}
+		to {
+			transform: translateX(290%);
+		}
+	}
+
+	/* ------------------------------------------------------- fields */
+
+	/* a text field with a leading icon (search, git address, folder) */
+	.ss-field {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 34px;
+		padding: 0 12px;
+		border: 1px solid theme('colors.line');
+		border-radius: 999px;
+		background: theme('colors.bgDeep');
+		transition: border-color 150ms;
+	}
+	.ss-field:hover {
+		border-color: theme('colors.lineStrong');
+	}
+	.ss-field:focus-within {
+		border-color: theme('colors.accent');
+	}
+	.ss-field.is-square {
+		border-radius: 10px;
+	}
+	.ss-field svg {
+		flex: none;
+		color: theme('colors.faint');
+	}
+	.ss-field input {
+		flex: 1;
+		min-width: 0;
+		background: transparent;
+		font-size: 14px;
+		line-height: 20px;
+		cursor: text;
+	}
+	.ss-field input::placeholder {
+		color: theme('colors.faint');
+	}
+	/* the field's border shows the focus; the global ring would draw a second box inside */
+	.ss-field input:focus-visible {
+		outline: none;
+	}
+
+	/* a square that is filled while on, and its label (settings dialog) */
+	.ss-tick {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 6px 8px;
+		color: theme('colors.muted');
+		cursor: pointer;
+		transition: color 150ms;
+	}
+	.ss-tick * {
+		color: inherit;
+		cursor: inherit;
+	}
+	.ss-tick:hover {
+		color: theme('colors.accent');
+	}
+	.ss-tick-box {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 16px;
+		height: 16px;
+		border: 1.5px solid currentColor;
+		border-radius: 4px;
+	}
+	.ss-tick-box::after {
+		content: '';
+		width: 8px;
+		height: 8px;
+		border-radius: 2px;
+		background: theme('colors.accent');
+		transform: scale(0);
+		transition: transform 120ms;
+	}
+	.ss-tick[aria-checked='true'] .ss-tick-box::after {
+		transform: scale(1);
+	}
+
+	/* on/off: a button with role="switch" and aria-checked */
+	.ss-switch {
+		position: relative;
+		flex: none;
+		width: 40px;
+		height: 22px;
+		border-radius: 999px;
+		background: theme('colors.lineStrong');
+		cursor: pointer;
+		transition: background-color 150ms;
+	}
+	.ss-switch::after {
+		content: '';
+		position: absolute;
+		top: 3px;
+		left: 3px;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		background: theme('colors.muted');
+		transition:
+			transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+			background-color 0.2s;
+	}
+	.ss-switch:hover {
+		background: theme('colors.faint');
+	}
+	.ss-switch[aria-checked='true'] {
+		background: theme('colors.accent');
+	}
+	.ss-switch[aria-checked='true']:hover {
+		background: theme('colors.accentHover');
+	}
+	.ss-switch[aria-checked='true']::after {
+		background: theme('colors.accentInk');
+		transform: translateX(18px);
+	}
+	.ss-switch:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+
+	/* a slider filled in gold up to --pct */
+	.ss-range {
+		appearance: none;
+		width: 150px;
+		height: 22px;
+		background: transparent;
+		cursor: pointer;
+	}
+	.ss-range::-webkit-slider-runnable-track {
+		height: 4px;
+		border-radius: 999px;
+		background: linear-gradient(
+			to right,
+			theme('colors.accent') var(--pct, 0%),
+			theme('colors.lineStrong') var(--pct, 0%)
+		);
+	}
+	.ss-range::-webkit-slider-thumb {
+		appearance: none;
+		width: 16px;
+		height: 16px;
+		margin-top: -6px;
+		border: 3px solid theme('colors.accent');
+		border-radius: 50%;
+		background: theme('colors.bg');
+		transition: transform 150ms;
+	}
+	.ss-range:hover::-webkit-slider-thumb {
+		transform: scale(1.15);
+	}
+
+	/* the number beside a slider */
+	.ss-number {
+		width: 64px;
+		height: 30px;
+		padding: 0 6px;
+		border: 1px solid theme('colors.line');
+		border-radius: 8px;
+		background: theme('colors.bgDeep');
+		font-family: theme('fontFamily.mono');
+		font-size: 13px;
+		line-height: 20px;
+		text-align: center;
+		cursor: text;
+		transition: border-color 150ms;
+	}
+	.ss-number:hover {
+		border-color: theme('colors.lineStrong');
+	}
+	.ss-number:focus {
+		border-color: theme('colors.accent');
+	}
+
+	/* the six boxes of a 2FA code: one real input lies transparently over them (OtpBoxes.tsx) */
+	.ss-otp {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: max-content;
+	}
+	.ss-otp input {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		width: 100%;
+		background: transparent;
+		color: transparent;
+		caret-color: transparent;
+		cursor: text;
+	}
+	.ss-otp input::selection {
+		background: transparent;
+	}
+	.ss-otp input:focus-visible {
+		outline: none;
+	}
+	.ss-otp-slot {
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 46px;
+		border: 1px solid theme('colors.lineStrong');
+		border-radius: 10px;
+		background: theme('colors.bgDeep');
+		font-family: theme('fontFamily.mono');
+		font-size: 22px;
+		line-height: 1;
+		transition: border-color 150ms;
+	}
+	.ss-otp:focus-within .ss-otp-slot.is-next {
+		border-color: theme('colors.accent');
+		box-shadow: 0 0 0 3px theme('colors.accentSoft');
+	}
+	.ss-otp:focus-within .ss-otp-slot.is-next:not(.is-filled)::after {
+		content: '';
+		width: 2px;
+		height: 22px;
+		background: theme('colors.accent');
+		animation: ss-blink 1s step-end infinite;
+	}
+	.ss-otp.is-invalid .ss-otp-slot {
+		border-color: theme('colors.progress');
+	}
+	.ss-otp.is-checking .ss-otp-slot {
+		color: theme('colors.faint');
+	}
+	/* right of the boxes, outside the layout, so nothing moves while the code is checked */
+	.ss-otp-spinner {
+		position: absolute;
+		left: calc(100% + 12px);
+		color: theme('colors.accent');
+	}
+	@keyframes ss-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	/* ------------------------------------------------------- settings */
+
+	/* one setting: label and note on the left, its control on the right */
+	.ss-setting {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 4px 24px;
+		padding: 12px 4px;
+	}
+	.ss-setting + .ss-setting {
+		border-top: 1px solid theme('colors.line');
+	}
+	.ss-setting-label {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-weight: 600;
+		font-size: 15px;
+		line-height: 20px;
+	}
+	.ss-setting-note {
+		color: theme('colors.muted');
+		font-size: 13px;
+		line-height: 18px;
+	}
+	.ss-setting-note * {
+		font-size: inherit;
+		line-height: inherit;
+	}
+
+	/* ------------------------------------------------------- lists */
+
+	/* a row that opens its details: tile, two lines of text, status */
+	.ss-row {
+		display: grid;
+		grid-template-columns: 36px minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 12px;
+		padding: 8px 10px;
+		border-radius: 12px;
+		cursor: pointer;
+		transition: background-color 150ms;
+	}
+	.ss-row * {
+		cursor: pointer;
+	}
+	.ss-row:is(:hover, :focus-visible) {
+		background: theme('colors.raised');
+	}
+	.ss-row + .ss-row {
+		margin-top: 2px;
+	}
+	.ss-row-title,
+	.ss-row-note {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+	.ss-row-title {
+		font-weight: 600;
+		font-size: 15px;
+		line-height: 20px;
+	}
+	.ss-row-note {
+		color: theme('colors.muted');
+		font-size: 13px;
+		line-height: 18px;
+	}
+
+	/* the letter tile that stands in for an addon's icon (1.12 addons have none) */
+	.ss-tile {
+		display: grid;
+		flex: none;
+		place-items: center;
+		border-radius: 10px;
+		background: theme('colors.accentSoft');
+		color: theme('colors.accent');
+		font-family: theme('fontFamily.display');
+		font-weight: 800;
+		line-height: 1;
+	}
+	.ss-tile.is-muted {
+		background: theme('colors.raised');
+		color: theme('colors.muted');
+	}
+	.ss-tile.is-rage {
+		background: theme('colors.progressSoft');
+		color: theme('colors.rage');
+	}
+
+	/* tabs inside a panel (Installed / Browse): labels over the hairline, the gold underline
+	   slides to the open one. Set --tabs (count), --tab (index of the open one), --tab-w. */
+	.ss-tabs {
+		position: relative;
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: var(--tab-w, 1fr);
+	}
+	.ss-tabs::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		bottom: -1px;
+		width: calc(100% / var(--tabs, 2));
+		height: 2px;
+		border-radius: 2px;
+		background: theme('colors.accent');
+		transform: translateX(calc(var(--tab, 0) * 100%));
+		transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	}
+	.ss-tab {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-height: 44px;
+		padding: 0 12px;
+		color: theme('colors.muted');
+		font-weight: 600;
+		font-size: 15px;
+		line-height: 20px;
+		cursor: pointer;
+		transition: color 150ms;
+	}
+	.ss-tab * {
+		color: inherit;
+		cursor: pointer;
+	}
+	.ss-tab:hover,
+	.ss-tab[aria-selected='true'] {
+		color: theme('colors.ink');
+	}
+	/* the number beside a tab's label */
+	.ss-count {
+		color: theme('colors.faint');
+		font-family: theme('fontFamily.mono');
+		font-size: 11px;
+		line-height: 16px;
+		letter-spacing: 0.04em;
+	}
+	.ss-count.is-accent {
+		color: theme('colors.accent');
+	}
+
+	/* ------------------------------------------------------- labels and notes */
+
+	/* a status label, the website's pill: mono capitals with a dot, tinted by --tone / --tint */
+	.ss-pill {
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: 6px;
+		padding: 2px 9px 2px 8px;
+		border-radius: 999px;
+		white-space: nowrap;
+		color: var(--tone, theme('colors.muted'));
+		background: var(--tint, theme('colors.raised'));
+		font-family: theme('fontFamily.mono');
+		font-weight: 500;
+		font-size: 11px;
+		line-height: 16px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.ss-pill::before {
+		content: '';
+		flex: none;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: currentColor;
+	}
+	.ss-pill.is-plain::before {
+		display: none;
+	}
+
+	/* a short note in a dialog, tinted like a pill */
+	.ss-callout {
+		display: flex;
+		gap: 8px;
+		padding: 8px 12px;
+		border-radius: 10px;
+		color: var(--tone, theme('colors.muted'));
+		background: var(--tint, theme('colors.bgDeep'));
+	}
+	.ss-callout * {
+		color: inherit;
+		font-size: 14px;
+		line-height: 20px;
+	}
+	.ss-callout svg {
+		flex: none;
+		margin-top: 2px;
+	}
+
+	:is(.ss-pill, .ss-callout).is-live {
+		--tone: theme('colors.live');
+		--tint: theme('colors.liveSoft');
+	}
+	:is(.ss-pill, .ss-callout).is-accent {
+		--tone: theme('colors.accent');
+		--tint: theme('colors.accentSoft');
+	}
+	:is(.ss-pill, .ss-callout).is-progress {
+		--tone: theme('colors.progress');
+		--tint: theme('colors.progressSoft');
+	}
+	:is(.ss-pill, .ss-callout).is-rage {
+		--tone: theme('colors.rage');
+		--tint: theme('colors.progressSoft');
+	}
+
+	/* labelled facts in a dialog: <dl class="ss-facts"><dt/><dd/>... */
+	.ss-facts {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: baseline;
+		gap: 4px 16px;
+	}
+	.ss-facts dt {
+		color: theme('colors.faint');
+		font-family: theme('fontFamily.mono');
+		font-size: 11px;
+		line-height: 20px;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+	.ss-facts dd,
+	.ss-facts dd * {
+		overflow-wrap: anywhere;
+		font-size: 14px;
+		line-height: 20px;
+	}
+}

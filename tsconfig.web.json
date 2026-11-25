@@ -1,0 +1,13 @@
+// The window (React). It sees the main process only through the types of src/main/types.d.ts; those pull main modules in, hence the node types. Check: npx tsc --noEmit -p tsconfig.web.json --composite false
+{
+	"extends": ["@electron-toolkit/tsconfig/tsconfig.web.json", "./tsconfig.paths.json"],
+	"compilerOptions": {
+		"composite": true,
+		"jsx": "react-jsx",
+		"types": ["electron-vite/node"],
+		// the main modules it pulls in import some siblings with their .ts extension (tsconfig.node.json)
+		"allowImportingTsExtensions": true,
+		"noEmit": true
+	},
+	"include": ["src/renderer/**/*", "src/common/**/*.ts", "src/main/types.d.ts"]
+}

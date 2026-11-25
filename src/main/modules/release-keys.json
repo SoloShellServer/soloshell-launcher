@@ -1,0 +1,17 @@
+{
+	"about": "Public Ed25519 keys whose signatures the launcher accepts on the client manifest, the update feed and the graphics mod offer (scripts/release-sign.mjs).",
+	"keys": [
+		{
+			"id": "4bf2c5e7a5649892",
+			"role": "main",
+			"created": "2026-11-20",
+			"ed25519": "6nqsQhYLCx7qOm8wZwJqQBBBkfBD3FjYTafV7zkEGEY="
+		},
+		{
+			"id": "998d54b61e4684a4",
+			"role": "emergency",
+			"created": "2026-11-20",
+			"ed25519": "IMkx+KaU8yY2drmoaZYG1iNEbqqERz+lNnMna222jKA="
+		}
+	]
+}

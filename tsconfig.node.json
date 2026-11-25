@@ -1,0 +1,19 @@
+// The main process and the preload script (Node and Electron). Check: npx tsc --noEmit -p tsconfig.node.json --composite false
+{
+	"extends": ["@electron-toolkit/tsconfig/tsconfig.node.json", "./tsconfig.paths.json"],
+	"compilerOptions": {
+		"composite": true,
+		"types": ["electron-vite/node"],
+		// the *Core.ts modules run in plain Node in the tests (strip-types), which needs the extension
+		"allowImportingTsExtensions": true,
+		"noEmit": true
+	},
+	"include": [
+		"src/main/**/*.ts",
+		"src/preload/**/*.ts",
+		"src/common/**/*.ts",
+		"src/renderer/env.d.ts",
+		"electron.vite.config.ts",
+		"tailwind.config.ts"
+	]
+}

@@ -1,0 +1,12 @@
+// The import aliases, shared by both halves of the app (electron.vite.config.ts resolves the same ones).
+{
+	"compilerOptions": {
+		"baseUrl": ".",
+		"paths": {
+			"~build/*": ["./build/*"],
+			"~common/*": ["./src/common/*"],
+			"~main/*": ["./src/main/*"],
+			"~renderer/*": ["./src/renderer/*"]
+		}
+	}
+}

@@ -1,0 +1,48 @@
+# Packaging (electron-builder). `npm run dist` packs a local development launcher into dist/;
+# scripts/pack-public.mjs packs the one for players into dist-public/ with the public update URL.
+appId: com.project-soloshell.launcher
+# Also the name of %APPDATA%\<productName>. Never the name of the launcher this one replaced:
+# both are on the same PC and would write each other's settings.json.
+productName: SoloShell Launcher
+directories:
+  buildResources: build
+# Only the build output, the manifest and the bundled graphics mod go into app.asar;
+# electron-builder adds the production dependencies by itself. publish-website.mjs refuses a
+# package with anything else at its top level.
+files:
+  - out/**
+  - package.json
+  - resources/**
+# what the app reads as plain files at run time (the graphics mod's DLL and shaders)
+asarUnpack:
+  - resources/**
+npmRebuild: false
+# Chromium's language files, by file name: "en" matches none, locales/ stays empty and the
+# window crashes at its first input field (0xC0000005, Addons and Game settings, 2026-09-25).
+electronLanguages:
+  - en-US
+win:
+  # the exe's name in the installation (else "SoloShell Launcher.exe"); shortcuts and the
+  # auto-update depend on it, as they do on the installer's name
+  executableName: soloshell-launcher
+  # the portable exe, with its version in the name and only under that name (the portable feed,
+  # portable.json, names it); the game client's download carries it as SoloShell/SoloLauncher.exe
+  artifactName: soloshell-launcher-portable-${version}.${ext}
+  target:
+    - portable
+    - nsis
+nsis:
+  # the version in the name: the auto-update finds the old version's blockmap by it and fetches
+  # only the changed blocks (without it old = new, the check fails and it falls back to the whole
+  # file).
+  artifactName: soloshell-launcher-setup-${version}.${ext}
+  uninstallDisplayName: ${productName}
+  oneClick: false
+  removeDefaultUninstallWelcomePage: true
+# Makes dist/latest.yml for the installed launcher's self-update (src/main/modules/selfUpdate.ts).
+# The URL only ends up in app-update.yml; at run time MAIN_VITE_SERVER_URL + /update replaces it,
+# and pack-public.mjs sets the public one. One release: bump the version in package.json, npm run dist,
+# npm run publish:website.
+publish:
+  - provider: generic
+    url: http://127.0.0.1:8800/api/launcher/update

@@ -1,0 +1,8 @@
+node_modules/
+out/
+dist/
+*.tsbuildinfo
+*.log
+.env
+dist-public/
+.node/
